@@ -93,7 +93,7 @@ if [ ! -d extensions ] || [ -z "$(ls -A extensions 2>/dev/null)" ]; then
     if ! out=$(./scripts/build-extension.sh --validate-only "$DEST" 2>&1); then
       rm -rf "$DEST"; rmdir extensions 2>/dev/null || true
       printf '%s\n' "$out" >&2
-      echo "--name $EXT_NAME gives the seeded sample identifiers the naming gate refuses. Pick another name." >&2
+      echo "The naming gate refused the renamed seed for --name $EXT_NAME (output above, a missing jq included). Fix that or pick another name." >&2
       exit 1
     fi
     echo "    seeded $DEST from samples/helloworld, renamed to $EXT_NAME (run /duplo-agent to reshape it, or edit by hand)"
