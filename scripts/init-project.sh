@@ -36,11 +36,6 @@ done
 [ -n "$REMOTE" ] || { echo "usage: ./scripts/init-project.sh <your-git-remote-url> [--keep-history] [--no-sample] [--name <slug>]" >&2; exit 1; }
 printf '%s' "$EXT_NAME" | grep -Eq '^[a-z][a-z0-9]*(-[a-z0-9]+)*$' \
   || { echo "--name must be lowercase letters and digits in hyphen-separated words, starting with a letter (e.g. my-agent): $EXT_NAME" >&2; exit 1; }
-# The renamed seed would rebuild the sample's own identifiers from these (HelloService, HelloWorld, hw-add), which
-# build-extension.sh refuses outside samples/.
-case "-$EXT_NAME-" in
-  *-hello-*|-hw-) echo "--name cannot use the word hello or be hw, since the seed would keep the sample's identifiers: $EXT_NAME" >&2; exit 1 ;;
-esac
 
 # Rename the seeded sample to the agent's name. build-extension.sh refuses the sample's Hello/hw- identifiers
 # outside samples/, and the frontend's origin type and REST segment must keep matching the backend's and the
@@ -93,6 +88,14 @@ if [ ! -d extensions ] || [ -z "$(ls -A extensions 2>/dev/null)" ]; then
     rm -rf "$DEST"/dist "$DEST"/frontend/node_modules "$DEST"/backend/bin "$DEST"/backend/obj \
            "$DEST"/backend/sdk-packages "$DEST"/frontend/.angular 2>/dev/null || true
     rename_seed "$DEST" "$EXT_NAME"
+    # The naming gate Extension CI runs. A name that rebuilds the sample's refused identifiers (othello, my-hw)
+    # fails here, before the commit, rather than on the first push to main.
+    if ! out=$(./scripts/build-extension.sh --validate-only "$DEST" 2>&1); then
+      rm -rf "$DEST"; rmdir extensions 2>/dev/null || true
+      printf '%s\n' "$out" >&2
+      echo "--name $EXT_NAME gives the seeded sample identifiers the naming gate refuses. Pick another name." >&2
+      exit 1
+    fi
     echo "    seeded $DEST from samples/helloworld, renamed to $EXT_NAME (run /duplo-agent to reshape it, or edit by hand)"
   else
     mkdir -p "$DEST"
