@@ -36,6 +36,11 @@ done
 [ -n "$REMOTE" ] || { echo "usage: ./scripts/init-project.sh <your-git-remote-url> [--keep-history] [--no-sample] [--name <slug>]" >&2; exit 1; }
 printf '%s' "$EXT_NAME" | grep -Eq '^[a-z][a-z0-9]*(-[a-z0-9]+)*$' \
   || { echo "--name must be lowercase letters and digits in hyphen-separated words, starting with a letter (e.g. my-agent): $EXT_NAME" >&2; exit 1; }
+# The renamed seed would rebuild the sample's own identifiers from these (HelloService, HelloWorld, hw-add), which
+# build-extension.sh refuses outside samples/.
+case "-$EXT_NAME-" in
+  *-hello-*|-hw-) echo "--name cannot use the word hello or be hw, since the seed would keep the sample's identifiers: $EXT_NAME" >&2; exit 1 ;;
+esac
 
 # Rename the seeded sample to the agent's name. build-extension.sh refuses the sample's Hello/hw- identifiers
 # outside samples/, and the frontend's origin type and REST segment must keep matching the backend's and the
