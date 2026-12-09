@@ -289,7 +289,7 @@ services:
     command:
       - sh
       - -c
-      - printf '{"release_tag":"%s"}' '${UI_TAG}' > /out/release.json && chmod 0644 /out/release.json
+      - printf '{"release_tag":"%s"}' '${UI_TAG}' > /out/release.json
     volumes:
       - ui_release:/out
 
